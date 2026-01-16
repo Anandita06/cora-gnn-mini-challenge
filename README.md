@@ -32,6 +32,14 @@ This metric is chosen due to class imbalance.
 - Any GNN model allowed
 - Submissions must be CSV files
 
+## Submission Rules
+
+- Submissions must be made via Pull Requests
+- Only CSV files in the `submissions/` folder are accepted
+- One submission file per participant
+- Test labels are hidden and not accessible
+- Leaderboard is updated automatically
+
 ## Increased Difficulty
 To make the challenge non-trivial:
 
