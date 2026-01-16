@@ -1,0 +1,40 @@
+name: Score Submission
+
+on:
+  pull_request:
+    paths:
+      - "submissions/*.csv"
+
+jobs:
+  score:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: "3.10"
+
+      - name: Install dependencies
+        run: pip install pandas scikit-learn
+
+      - name: Score submission
+        env:
+          TEST_LABELS_B64: ${{ secrets.TEST_LABELS_B64 }}
+        run: |
+          SUB_FILE=$(ls submissions/*.csv)
+          SCORE=$(python scoring_script.py $SUB_FILE | tail -n 1)
+          echo "SCORE=$SCORE" >> $GITHUB_ENV
+
+      - name: Update leaderboard
+        run: python update_leaderboard.py submissions/*.csv $SCORE
+
+      - name: Commit leaderboard
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add leaderboard.md
+          git commit -m "Update leaderboard"
+          git push
